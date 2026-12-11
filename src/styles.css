@@ -1,0 +1,60 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #f3efe4;
+  --color-surface: #fffdf8;
+  --color-fg: #1c1915;
+  --color-muted: #6f675c;
+  --color-primary: #0e6b4f;
+  --color-primary-fg: #f4fff9;
+  --color-accent: #9a5b16;
+  --color-line: #e4d9c6;
+  --color-ink: #12241c;
+  --font-sans: "Source Sans 3", "Noto Sans", sans-serif;
+  --radius-lg: 0.9rem;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+  html[lang="ur"] body {
+    font-family: "Noto Nastaliq Urdu", serif;
+    line-height: 1.85;
+  }
+  body {
+    min-height: 100vh;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  .print-sheet {
+    border: none;
+    box-shadow: none;
+  }
+}
