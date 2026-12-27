@@ -1,9 +1,9 @@
 # Installation
 
-Requirements: Node.js 22, and a Postgres 15+ database when you leave the built-in preview database.
+Requirements: Node.js 24, and a Postgres 15+ database when you leave the built-in preview database.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 

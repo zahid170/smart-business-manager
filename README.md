@@ -34,7 +34,7 @@ node --experimental-strip-types --test src/lib/sbm/*.test.ts
 DATABASE_URL='' npm run build
 ```
 
-The last command uses POSIX shell syntax to skip database migrations. With the development server running, use `npm run check:auth` to compare sign-in settings. The full suite runs script tests first and stops on failure. Run the business tests separately to verify finance, permissions and ledger behavior. Some script tests rely on builder files absent from this checkout.
+The last command uses POSIX shell syntax to skip database migrations. With the development server running, use `npm run check:auth` to compare sign-in settings. The full suite runs script tests first and stops on failure. Run the business tests separately to verify finance, permissions and ledger behavior. The branding checks use the [local asset guide](docs/branding/SKILL.md). See the [release report](RELEASE_READINESS_REPORT.md) for verification scope.
 
 ## Deploy after approval
 

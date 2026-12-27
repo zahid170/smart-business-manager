@@ -94,6 +94,11 @@ function createNeonSql(): Promise<Sql> {
     types.setTypeParser(OID_DATE, identity);
     types.setTypeParser(OID_INTERVAL, identity);
     const pool = new Pool({ connectionString: databaseUrl });
+    // pg removes disconnected idle clients. Handle its error event so a
+    // database restart does not terminate the server or log client details.
+    pool.on("error", () => {
+      console.warn("[db] Idle PostgreSQL connection closed. The pool will reconnect on demand.");
+    });
     return toSql(async <T>(text: string, params: unknown[]) => {
       const res = await pool.query(text, params);
       return res.rows as T[];

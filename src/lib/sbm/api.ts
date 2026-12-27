@@ -1730,7 +1730,7 @@ export const adminState = createServerFn({ method: "GET" })
       return {
         isAdmin: true,
         canClaim: false,
-        health: { db: dbSource, ...counts[0], serverTime: new Date().toISOString() },
+        health: { db: dbSource === "neon" ? "PostgreSQL" : "PGlite", ...counts[0], serverTime: new Date().toISOString() },
         users,
         businesses,
         support,

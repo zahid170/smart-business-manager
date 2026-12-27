@@ -27,7 +27,7 @@ import { METHODOLOGY } from "@/lib/sbm/finance";
 import { REPORTS } from "@/lib/sbm/i18n";
 import { can } from "@/lib/sbm/permissions";
 import { Banner, Button, Empty, Field, control } from "./kit";
-import { useAction, useBiz } from "./provider";
+import { useAction, useBiz } from "./context";
 
 export function ReportsPage() {
   const biz = useBiz();

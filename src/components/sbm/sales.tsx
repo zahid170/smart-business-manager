@@ -4,13 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import { getSale, listCustomers, listProducts, listSales, postSale, postSaleReturn, saveCustomer } from "@/lib/sbm/api";
 import { whatsAppShareUrl } from "@/lib/sbm/channels";
 import { karachiToday } from "@/lib/sbm/dates";
-import { quoteSale } from "@/lib/sbm/finance";
+import { invoiceAfterReturns, quoteSale } from "@/lib/sbm/finance";
 import { humanize } from "@/lib/sbm/i18n";
 import { cacheGet, cacheSet, enqueue, shouldQueue } from "@/lib/sbm/offline";
 import { can } from "@/lib/sbm/permissions";
 import { Banner, Button, Empty, Field, Modal, control } from "./kit";
 import { BarcodeScanButton } from "./scan";
-import { useAction, useBiz } from "./provider";
+import { useAction, useBiz } from "./context";
 
 type Product = {
   id: string;
@@ -279,7 +279,7 @@ export function InvoicePage({ saleId }: { saleId: string }) {
   const data = query.data;
   if (!data) return <p className="text-muted">{biz.t("loading")}</p>;
   const sale = data.sale;
-  const outstanding = Math.max(0, Number(sale.total) - Number(sale.paid));
+  const { returned, refunded, outstanding } = invoiceAfterReturns(Number(sale.total), Number(sale.paid), data.returns);
   const text = `${data.business?.name ?? ""}\n${sale.invoice_no}\n${biz.t("total")} ${biz.money(String(sale.total))}\n${biz.t("paid")} ${biz.money(String(sale.paid))}`;
   return (
     <div className="space-y-4">
@@ -309,6 +309,7 @@ export function InvoicePage({ saleId }: { saleId: string }) {
         <p>{biz.t("subtotal")} {biz.money(String(sale.subtotal))}</p>
         <p>{biz.t("discount")} {biz.money(String(sale.discount))}</p>
         <p className="text-lg font-semibold">{biz.t("total")} {biz.money(String(sale.total))}</p>
+        {returned > 0 ? <p>{biz.t("returns")} {biz.money(returned)} · {biz.t("refund")} {biz.money(refunded)}</p> : null}
         <p>{biz.t("paid")} {biz.money(String(sale.paid))} · {biz.t("outstanding")} {biz.money(outstanding)}</p>
         <p className="text-sm">{biz.t("thanks")}</p>
         <p className="text-xs text-muted">{biz.t("printed")}</p>

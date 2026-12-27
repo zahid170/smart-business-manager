@@ -1,74 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { getWorkspace, postPayment, postSale, setLanguage } from "@/lib/sbm/api";
-import type { Entitlement } from "@/lib/sbm/entitlement";
 import { formatMoney } from "@/lib/sbm/finance";
-import { humanize, translate, type CopyKey } from "@/lib/sbm/i18n";
+import { humanize, translate } from "@/lib/sbm/i18n";
 import { loadQueue, patchQueue, removeQueued, shouldQueue, type QueueItem } from "@/lib/sbm/offline";
-
-export type Shop = {
-  id: string;
-  name: string;
-  city: string;
-  currency: string;
-  language: string;
-  phone: string;
-  role: string;
-};
-
-type Workspace = {
-  language: "en" | "ur";
-  businesses: Shop[];
-  entitlement: Entitlement;
-  isAdmin: boolean;
-  canClaimAdmin: boolean;
-};
-
-type BizValue = {
-  ready: boolean;
-  workspace?: Workspace;
-  shop?: Shop;
-  shops: Shop[];
-  businessId: string | null;
-  setBusinessId: (id: string) => void;
-  lang: "en" | "ur";
-  setLang: (lang: "en" | "ur") => void;
-  t: (key: CopyKey) => string;
-  money: (value: number | string | null | undefined) => string;
-  refresh: () => Promise<void>;
-  online: boolean;
-  queue: QueueItem[];
-  entitlement?: Entitlement;
-};
-
-const BizContext = createContext<BizValue | null>(null);
-
-export function useBiz(): BizValue {
-  const value = useContext(BizContext);
-  if (!value) throw new Error("missing shop");
-  return value;
-}
-
-export function useAction() {
-  const { lang, refresh } = useBiz();
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-  async function run(fn: () => Promise<unknown>) {
-    setPending(true);
-    setError(null);
-    try {
-      const result = await fn();
-      await refresh();
-      return result;
-    } catch (caught) {
-      setError(humanize(caught, lang));
-      return null;
-    } finally {
-      setPending(false);
-    }
-  }
-  return { error, pending, setError, run };
-}
+import { BizContext, type BizValue, type Workspace } from "./context";
 
 export function BizProvider({ children }: { children: ReactNode }) {
   const [mounted, setMounted] = useState(false);
@@ -123,7 +59,9 @@ export function BizProvider({ children }: { children: ReactNode }) {
     if (!mounted) return;
     let stop = false;
     const flush = async () => {
-      const pending = loadQueue().filter((item) => item.status === "pending");
+      const pending = loadQueue().filter((item) =>
+        item.status === "pending" && workspace.data?.businesses.some((shop) => shop.id === item.businessId),
+      );
       setQueue(loadQueue());
       if (pending.length === 0) return;
       let synced = false;
@@ -151,7 +89,7 @@ export function BizProvider({ children }: { children: ReactNode }) {
       window.clearInterval(timer);
       window.removeEventListener("online", flush);
     };
-  }, [mounted, client, lang]);
+  }, [mounted, client, lang, workspace.data]);
 
   const setBusinessId = (id: string) => {
     window.localStorage.setItem("sbm.biz", id);
@@ -179,7 +117,7 @@ export function BizProvider({ children }: { children: ReactNode }) {
       money: (amount) => formatMoney(amount ?? 0, shop?.currency ?? "PKR", lang),
       refresh,
       online,
-      queue: queue.filter((item) => !businessId || item.businessId === businessId),
+      queue: queue.filter((item) => item.businessId === shop?.id),
       entitlement: workspace.data?.entitlement,
     }),
     [mounted, workspace.isLoading, workspace.data, shop, businessId, lang, refresh, online, queue],

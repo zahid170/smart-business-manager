@@ -5,7 +5,7 @@ import { getDashboard } from "@/lib/sbm/api";
 import { karachiToday, monthStart, shiftDays, yearStart } from "@/lib/sbm/dates";
 import { METHODOLOGY } from "@/lib/sbm/finance";
 import { Link } from "@tanstack/react-router";
-import { useBiz } from "./provider";
+import { useBiz } from "./context";
 
 export function DashboardPage() {
   const biz = useBiz();
