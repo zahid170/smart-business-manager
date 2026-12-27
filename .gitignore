@@ -11,3 +11,14 @@ artifacts/
 .DS_Store
 .project_id
 .node_modules.lock
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.backup
+*.sqlite*
+*.sql.gz
+id_rsa
+id_ed25519

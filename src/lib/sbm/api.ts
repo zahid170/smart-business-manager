@@ -10,7 +10,7 @@ import {
   type PlanRow,
 } from "./entitlement";
 import { profitAndLoss } from "./finance";
-import { assertCan, can, type Role } from "./permissions";
+import { assertCan, can, isBootstrapOperator, type Role } from "./permissions";
 import {
   asObject,
   assertImage,
@@ -169,7 +169,7 @@ export const getWorkspace = createServerFn({ method: "GET" })
         businesses,
         entitlement,
         isAdmin: admin.length > 0,
-        canClaimAdmin: Number(admins[0]?.n ?? 0) === 0,
+        canClaimAdmin: isBootstrapOperator(context.userId, process.env.SBM_INITIAL_ADMIN_ID) && admins[0]?.n === 0,
       };
     }),
   );
@@ -1696,7 +1696,7 @@ export const adminState = createServerFn({ method: "GET" })
       const admin = await sql`select 1 as ok from platform_admins where user_id = ${context.userId}`;
       const admins = await sql<{ n: number }>`select count(*)::int as n from platform_admins`;
       if (!admin[0]) {
-        return { isAdmin: false, canClaim: Number(admins[0]?.n ?? 0) === 0, health: null, users: [], businesses: [], support: [], plans: [] };
+        return { isAdmin: false, canClaim: isBootstrapOperator(context.userId, process.env.SBM_INITIAL_ADMIN_ID) && admins[0]?.n === 0, health: null, users: [], businesses: [], support: [], plans: [] };
       }
       const [users, businesses, support, plans, counts] = await Promise.all([
         sql<Row>`
@@ -1743,6 +1743,9 @@ export const claimAdmin = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) =>
     run(async () => {
+      if (!isBootstrapOperator(context.userId, process.env.SBM_INITIAL_ADMIN_ID)) {
+        throw new Error("ERR_FORBIDDEN");
+      }
       const sql = await database();
       const rows = await sql`
         insert into platform_admins (user_id)

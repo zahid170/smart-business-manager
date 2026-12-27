@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { FALLBACK_PLANS, RECOMMENDED_PLANS, resolveEntitlement } from "./entitlement.ts";
-import { assertCan, can } from "./permissions.ts";
+import { assertCan, can, isBootstrapOperator } from "./permissions.ts";
 import { assertImage, cleanPgMessage } from "./validate.ts";
 
 describe("roles", () => {
@@ -80,4 +80,12 @@ describe("input guards", () => {
     assert.equal(cleanPgMessage(new Error('duplicate key ERR_STOCK:Sugar')), "ERR_STOCK:Sugar");
     assert.equal(cleanPgMessage(new Error("syntax error at or near")), "ERR_SERVER");
   });
+});
+
+it("restricts initial admin setup to the configured account ID", () => {
+  assert.equal(isBootstrapOperator("operator", undefined), false);
+  assert.equal(isBootstrapOperator("operator", " "), false);
+  assert.equal(isBootstrapOperator("", ""), false);
+  assert.equal(isBootstrapOperator("other", "operator"), false);
+  assert.equal(isBootstrapOperator("operator", "operator"), true);
 });
