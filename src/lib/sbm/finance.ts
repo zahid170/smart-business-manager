@@ -175,3 +175,14 @@ export const METHODOLOGY = {
   en: "Net sales are invoice totals minus returns. Gross profit is net sales minus weighted-average cost of the goods sold. Net profit subtracts operating expenses (rent, salaries, and so on). Buying stock is not an expense — it becomes inventory until it is sold. Customer outstanding is what they still owe. Cash flow is money in and out, which is not the same as profit.",
   ur: "خالص فروخت بل کی رقم میں سے واپسی منہا کرنے کے بعد ہے۔ مجموعی منافع خالص فروخت میں سے فروخت شدہ مال کی اوسط لاگت نکال کر ہے۔ خالص منافع اس میں سے دکان کے اخراجات نکال کر ہے۔ مال خریدنا خرچ نہیں — وہ اس وقت تک اسٹاک ہے جب تک بک نہ جائے۔ گاہک کا بقایا وہ رقم ہے جو وہ اب بھی دے چکے نہیں۔ نقد آمد و رفت منافع نہیں ہے۔",
 } as const;
+
+// Only the portion credited to the account offsets unpaid invoice value.
+export function invoiceAfterReturns(
+  total: number,
+  paid: number,
+  returns: readonly { return_value?: unknown; refund_amount?: unknown }[],
+) {
+  const returned = round2(returns.reduce((sum, row) => sum + Number(row.return_value), 0));
+  const refunded = round2(returns.reduce((sum, row) => sum + Number(row.refund_amount), 0));
+  return { returned, refunded, outstanding: Math.max(0, round2(total - paid - returned + refunded)) };
+}

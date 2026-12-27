@@ -20,7 +20,7 @@ import { UserButton } from "@/lib/auth/gates";
 import { createBusiness, listNotifications, markNotification } from "@/lib/sbm/api";
 import { navAllowed } from "@/lib/sbm/permissions";
 import { Banner, Button, Field, Modal, control } from "./kit";
-import { useAction, useBiz } from "./provider";
+import { useAction, useBiz } from "./context";
 
 const NAV = [
   { to: "/app", key: "dashboard", icon: LayoutDashboard },

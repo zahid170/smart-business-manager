@@ -6,7 +6,7 @@ This is the backup that matters.
 
 ```bash
 pg_dump --format=custom --no-owner --file shop.dump "$DATABASE_URL"
-pg_restore --clean --if-exists --no-owner --dbname "$DATABASE_URL" shop.dump
+pg_restore --exit-on-error --no-owner --dbname "${RESTORE_DATABASE_URL:?Set a new empty restore database}" shop.dump
 ```
 
 Take a dump before applying a migration. Restore onto a new database, point `DATABASE_URL` at it, and run the app. Migrations are recorded in `_migrations` and are not re-applied if that table is in the dump.

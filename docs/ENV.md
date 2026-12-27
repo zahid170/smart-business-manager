@@ -5,6 +5,7 @@ Never create a `.env` in this project for deploy. The host injects server variab
 | Variable | Where | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | server | Postgres connection string. When it is unset, the server uses embedded PGLite. |
+| `SBM_INITIAL_ADMIN_ID` | server | Only this authenticated user ID can claim the first platform admin role. Leave unset to disable claims. |
 | `VITE_AUTH_ENABLED` | build | Omit it, or set anything other than `false`, to require real sign-in. `false` is only a local dev bypass. |
 | `BETTER_AUTH_SECRET` | server | Session signing secret. Injected on deploy. |
 | `BETTER_AUTH_URL` | server | Public origin of this app. Injected on deploy. |

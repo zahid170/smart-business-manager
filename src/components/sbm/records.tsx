@@ -29,7 +29,7 @@ import { enqueue, shouldQueue } from "@/lib/sbm/offline";
 import { can } from "@/lib/sbm/permissions";
 import { Banner, Button, Empty, Field, Modal, control } from "./kit";
 import { BarcodeScanButton } from "./scan";
-import { useAction, useBiz } from "./provider";
+import { useAction, useBiz } from "./context";
 
 const CATEGORY_NAME: Record<string, string> = {
   rent: "Rent",

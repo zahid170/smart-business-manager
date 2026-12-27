@@ -69,3 +69,7 @@ export function navAllowed(role: string, key: string): boolean {
   if (key === "inventory") return can(role, "stockAdjust") || can(role, "reportsInventory");
   return true;
 }
+
+export function isBootstrapOperator(userId: string, configuredId: string | undefined): boolean {
+  return userId.length > 0 && userId === configuredId?.trim();
+}

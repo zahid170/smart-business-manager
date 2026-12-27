@@ -4,6 +4,7 @@ import {
   allocateDiscount,
   formatMoney,
   issueStock,
+  invoiceAfterReturns,
   netSales,
   partyBalance,
   profitAndLoss,
@@ -100,5 +101,14 @@ describe("balances and currency", () => {
   it("formats rupees the way a Pakistani shop writes them", () => {
     assert.equal(formatMoney(5000, "PKR", "en"), "Rs. 5,000");
     assert.equal(formatMoney(5000, "PKR", "ur"), "روپے 5,000");
+  });
+});
+
+it("separates refunds from credits on a partly paid invoice", () => {
+  const cash = { return_value: "50.00", refund_amount: "50.00" };
+  const credit = { return_value: "70.00", refund_amount: "0.00" };
+  assert.equal(invoiceAfterReturns(120, 50, [cash]).outstanding, 70);
+  assert.deepEqual(invoiceAfterReturns(120, 50, [cash, credit]), {
+    returned: 120, refunded: 50, outstanding: 0,
   });
 });
